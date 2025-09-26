@@ -1,31 +1,50 @@
-// components/Nav.tsx
-'use client'
-import * as NavigationMenu from '@radix-ui/react-navigation-menu'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import clsx from 'clsx'
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { motion } from 'framer-motion';
+import { useState } from 'react';
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/services', label: 'Services' },
+  { href: '/work', label: 'Work' },
+  { href: '/studio', label: 'Studio' },
+  { href: '/contact', label: 'Contact' },
+];
 
 export function Nav() {
-  const pathname = usePathname()
-  const Item = ({ href, children }: any) => (
-    <NavigationMenu.Item>
-      <NavigationMenu.Link asChild>
-        <Link href={href} className={clsx(
-          'px-3 py-2 rounded-xl text-sm transition',
-          pathname === href ? 'bg-white/10 text-white' : 'text-neutral-400 hover:text-white hover:bg-white/5'
-        )}>{children}</Link>
-      </NavigationMenu.Link>
-    </NavigationMenu.Item>
-  )
+  const pathname = usePathname();
+  const [hovered, setHovered] = useState<string | null>(null);
+
   return (
-    <NavigationMenu.Root className="flex gap-1">
-      <NavigationMenu.List className="flex items-center gap-1">
-        <Item href="/">Home</Item>
-        <Item href="/services">Services</Item>
-        <Item href="/work">Work</Item>
-        <Item href="/studio">Studio</Item>
-        <Item href="/contact">Contact</Item>
-      </NavigationMenu.List>
-    </NavigationMenu.Root>
-  )
+    <nav className="hidden md:flex relative">
+      {links.map(({ href, label }) => {
+        const active = pathname === href;
+        return (
+          <div
+            key={href}
+            className="relative px-4 py-2 rounded-xl text-sm"
+            onMouseEnter={() => setHovered(href)}
+            onMouseLeave={() => setHovered(null)}
+          >
+            <Link
+              href={href}
+              className={`relative z-10 ${
+                active ? 'text-white' : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              {label}
+            </Link>
+            {(hovered === href || active) && (
+              <motion.div
+                layoutId="navHighlight"
+                className="absolute inset-0 bg-white/10 rounded-xl"
+                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+              />
+            )}
+          </div>
+        );
+      })}
+    </nav>
+  );
 }
